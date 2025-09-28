@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Luas Bangun Datar</title>
+  <!-- #note: Import Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- #note: Import jQuery untuk mempermudah manipulasi DOM -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+  <!-- #note: Container utama -->
+  <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-4xl">
+    <h1 class="text-2xl font-bold mb-6 text-center">Kalkulator Luas Bangun Datar</h1>
+
+    <!-- #note: Dropdown untuk memilih jenis bangun datar -->
+    <div class="mb-6">
+      <label class="block font-medium mb-2">1 Pilih Bangun Datar</label>
+    </select> id="bangun" class="w-full border rounded-lg px-3 py-2">
+        <option value="">-- Pilih --</option>
+        <option value="persegi">Persegi</option>
+        <option value="persegipanjang">Persegi Panjang</option>
+        <option value="segitiga">Segitiga</option>
+        <option value="lingkaran">Lingkaran</option>
+        <option value="jajargenjang">Jajar Genjang</option>
+        <option value="belahketupat">Belah Ketupat</option>
+        <option value="layang">Layang-Layang</option>
+        <option value="trapesium">Trapesium</option>
+      </select>
+    </div>
+
+    <!-- #note: Tempat munculnya input parameter sesuai pilihan -->
+    <div id="parameter" class="mb-6"></div>
+
+    <!-- #note: Tombol aksi Hitung dan Reset -->
+    <div class="flex gap-4 mb-6">
+      <button id="hitung" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Hitung Luas</button>
+      <button id="reset" class="bg-gray-300 text-black px-4 py-2 rounded-lg hover:bg-gray-400">Reset</button>
+    </div>
+
+    <!-- #note: Output Rumus dan Hasil -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="border rounded-lg p-4">
+        <h2 class="font-semibold mb-2">Rumus</h2>
+        <p id="rumus">-</p>
+      </div>
+      <div class="border rounded-lg p-4">
+        <h2 class="font-semibold mb-2">Hasil</h2>
+        <p id="hasil">Isi parameter lalu klik Hitung Luas.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // #note: Saat user memilih bangun datar dari dropdown
+    $("#bangun").change(function() {
+      const bangun = $(this).val(); // #note: Ambil value pilihan
+      let html = ""; // #note: Variabel untuk menampung input dinamis
+
+      // #note: Setiap kondisi menampilkan input berbeda
+      if (bangun === "persegi") {
+        html = `<label>Sisi:</label>
+                <input type="number" id="sisi" class="w-full border rounded-lg px-3 py-2 mt-1">`;
+
+      } else if (bangun === "persegipanjang") {
+        html = `<label>Panjang:</label>
+                <input type="number" id="panjang" class="w-full border rounded-lg px-3 py-2 mt-1 mb-2">
+                <label>Lebar:</label>
+                <input type="number" id="lebar" class="w-full border rounded-lg px-3 py-2 mt-1">`;
+
+      } else if (bangun === "segitiga") {
+        html = `<label>Alas:</label>
+                <input type="number" id="alas" class="w-full border rounded-lg px-3 py-2 mt-1 mb-2">
+                <label>Tinggi:</label>
+                <input type="number" id="tinggi" class="w-full border rounded-lg px-3 py-2 mt-1">`;
+
+      } else if (bangun === "lingkaran") {
+        html = `<label>Jari-jari:</label>
+                <input type="number" id="jari" class="w-full border rounded-lg px-3 py-2 mt-1">`;
+
+      } else if (bangun === "jajargenjang") {
+        html = `<label>Alas:</label>
+                <input type="number" id="alas" class="w-full border rounded-lg px-3 py-2 mt-1 mb-2">
+                <label>Tinggi:</label>
+                <input type="number" id="tinggi" class="w-full border rounded-lg px-3 py-2 mt-1">`;
+
+      } else if (bangun === "belahketupat") {
+        html = `<label>Diagonal 1:</label>
+                <input type="number" id="d1" class="w-full border rounded-lg px-3 py-2 mt-1 mb-2">
+                <label>Diagonal 2:</label>
+                <input type="number" id="d2" class="w-full border rounded-lg px-3 py-2 mt-1">`;
+
+      } else if (bangun === "layang") {
+        html = `<label>Diagonal 1:</label>
+                <input type="number" id="d1" class="w-full border rounded-lg px-3 py-2 mt-1 mb-2">
+                <label>Diagonal 2:</label>
+                <input type="number" id="d2" class="w-full border rounded-lg px-3 py-2 mt-1">`;
+
+      } else if (bangun === "trapesium") {
+        html = `<label>Sisi Atas (a):</label>
+                <input type="number" id="a" class="w-full border rounded-lg px-3 py-2 mt-1 mb-2">
+                <label>Sisi Bawah (b):</label>
+                <input type="number" id="b" class="w-full border rounded-lg px-3 py-2 mt-1 mb-2">
+                <label>Tinggi (t):</label>
+                <input type="number" id="t" class="w-full border rounded-lg px-3 py-2 mt-1">`;
+      }
+
+      // #note: Masukkan input ke dalam div parameter
+      $("#parameter").html(html);
+      $("#rumus").text("-");
+      $("#hasil").text("Isi parameter lalu klik Hitung Luas.");
+    });
+
+    // #note: Saat klik tombol Hitung
+    $("#hitung").click(function() {
+      const bangun = $("#bangun").val(); // #note: Ambil pilihan bangun
+      let rumus = "";
+      let hasil = "";
+
+      // #note: Logika hitung berdasarkan bangun datar
+      if (bangun === "persegi") {
+        const s = parseFloat($("#sisi").val());
+        if (!isNaN(s)) {
+          rumus = "L = s × s";
+          hasil = "L = " + (s * s);
+        }
+      } else if (bangun === "persegipanjang") {
+        const p = parseFloat($("#panjang").val());
+        const l = parseFloat($("#lebar").val());
+        if (!isNaN(p) && !isNaN(l)) {
+          rumus = "L = p × l";
+          hasil = "L = " + (p * l);
+        }
+      } else if (bangun === "segitiga") {
+        const a = parseFloat($("#alas").val());
+        const t = parseFloat($("#tinggi").val());
+        if (!isNaN(a) && !isNaN(t)) {
+          rumus = "L = ½ × a × t";
+          hasil = "L = " + (0.5 * a * t);
+        }
+      } else if (bangun === "lingkaran") {
+        const r = parseFloat($("#jari").val());
+        if (!isNaN(r)) {
+          rumus = "L = π × r²";
+          hasil = "L = " + (Math.PI * r * r).toFixed(2);
+        }
+      } else if (bangun === "jajargenjang") {
+        const a = parseFloat($("#alas").val());
+        const t = parseFloat($("#tinggi").val());
+        if (!isNaN(a) && !isNaN(t)) {
+          rumus = "L = a × t";
+          hasil = "L = " + (a * t);
+        }
+      } else if (bangun === "belahketupat") {
+        const d1 = parseFloat($("#d1").val());
+        const d2 = parseFloat($("#d2").val());
+        if (!isNaN(d1) && !isNaN(d2)) {
+          rumus = "L = ½ × d1 × d2";
+          hasil = "L = " + (0.5 * d1 * d2);
+        }
+      } else if (bangun === "layang") {
+        const d1 = parseFloat($("#d1").val());
+        const d2 = parseFloat($("#d2").val());
+        if (!isNaN(d1) && !isNaN(d2)) {
+          rumus = "L = ½ × d1 × d2";
+          hasil = "L = " + (0.5 * d1 * d2);
+        }
+      } else if (bangun === "trapesium") {
+        const a = parseFloat($("#a").val());
+        const b = parseFloat($("#b").val());
+        const t = parseFloat($("#t").val());
+        if (!isNaN(a) && !isNaN(b) && !isNaN(t)) {
+          rumus = "L = ½ × (a + b) × t";
+          hasil = "L = " + (0.5 * (a + b) * t);
+        }
+      }
+
+      // #note: Tampilkan hasil dan rumus
+      $("#rumus").text(rumus || "-");
+      $("#hasil").text(hasil || "Isi parameter lalu klik Hitung Luas.");
+    });
+
+    // #note: Tombol Reset untuk membersihkan semua input
+    $("#reset").click(function() {
+      $("#bangun").val("");
+      $("#parameter").html("");
+      $("#rumus").text("-");
+      $("#hasil").text("Isi parameter lalu klik Hitung Luas.");
+    });
+  </script>
+</body>
+</html>
